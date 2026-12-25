@@ -2118,9 +2118,10 @@ class ContainerCLI(DockerCLICaller):
         if not lines:
             return []
         titles = lines[0].split()
-        # only the last column (the command) can contain spaces
+        # only the last column (the command) can contain spaces; podman leaves a
+        # trailing space after it
         return [
-            dict(zip(titles, line.split(maxsplit=len(titles) - 1)))
+            dict(zip(titles, line.rstrip().split(maxsplit=len(titles) - 1)))
             for line in lines[1:]
         ]
 

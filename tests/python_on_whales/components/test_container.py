@@ -573,6 +573,27 @@ def test_top_cli(run_mock: Mock):
     )
 
 
+@patch("python_on_whales.components.container.cli_wrapper.run")
+def test_top_cli_trailing_space(run_mock: Mock):
+    # podman ends the command with a space
+    run_mock.return_value = (
+        "USER   PID   PPID   %CPU    ELAPSED        TTY   TIME   COMMAND\n"
+        "root   1     0      0.000   2.106584587s   ?     0s     sleep infinity \n"
+    )
+    assert docker.top("dummy_container") == [
+        {
+            "USER": "root",
+            "PID": "1",
+            "PPID": "0",
+            "%CPU": "0.000",
+            "ELAPSED": "2.106584587s",
+            "TTY": "?",
+            "TIME": "0s",
+            "COMMAND": "sleep infinity",
+        }
+    ]
+
+
 @pytest.mark.parametrize("ctr_client", ["docker", "podman"], indirect=True)
 def test_methods(ctr_client: DockerClient):
     my_container = ctr_client.run("busybox:1", ["sleep", "infinity"], detach=True)
